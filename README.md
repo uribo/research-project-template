@@ -36,7 +36,7 @@ perl -pi -e 's/\Q<旧タグ>\E/<新タグ>/g' .template-version README.md
 | R (4.6.1 基準) | 解析本体。CI（R-check）と同じ基準版。renv.lock 生成後はその記録版が正 | `Rscript --version` |
 | [renv](https://rstudio.github.io/renv/) | パッケージ管理 | `Rscript -e 'packageVersion("renv")'` |
 | [air](https://posit-dev.github.io/air/) | R フォーマッタ | `air --version` |
-| [jarl](https://jarl.etiennebacher.com/) 0.6.0 | R lint（CI と同じ版を使用） | `jarl --version` → `jarl 0.6.0` |
+| [jarl](https://jarl.etiennebacher.com/) 0.7.1 | R lint（CI と同じ版を使用） | `jarl --version` → `jarl 0.7.1` |
 | [Quarto CLI](https://quarto.org/) | ノート・原稿レンダー | `quarto --version` |
 
 VS Code / Positron では、ワークスペースを開くと [.vscode/extensions.json](.vscode/extensions.json) の推奨拡張（air・jarl・Quarto）の導入が提示され、[.vscode/settings.json](.vscode/settings.json) により保存時フォーマット（R: air、.qmd: Quarto）と jarl の診断が有効になる。
@@ -51,12 +51,12 @@ brew pin jarl
 jarl check .
 ```
 
-Homebrew の formula は常に最新版を指し、版を指定して入れられない。そのため `brew install` の直後に `jarl --version` が CI と同じ `jarl 0.6.0` を返すことを確かめてから `brew pin jarl` で固定する。固定しないと、`brew upgrade` でローカルだけ新しい版に上がり、ローカルと CI で指摘内容が食い違う。Homebrew が既に新しい版しか提供していない場合は、CI 側を上げる（下記の「版を更新するとき」）か、次の uv で版を指定して入れる。
+Homebrew の formula は常に最新版を指し、版を指定して入れられない。そのため `brew install` の直後に `jarl --version` が CI と同じ `jarl 0.7.1` を返すことを確かめてから `brew pin jarl` で固定する。固定しないと、`brew upgrade` でローカルだけ新しい版に上がり、ローカルと CI で指摘内容が食い違う。Homebrew が既に新しい版しか提供していない場合は、CI 側を上げる（下記の「版を更新するとき」）か、次の uv で版を指定して入れる。
 
 Homebrew を使わない環境や、版を指定して入れたい場合は、[公式のインストール案内](https://jarl.etiennebacher.com/)で紹介されている uv を使う（uv 自体は事前に導入する）。
 
 ```bash
-uv tool install 'jarl-linter==0.6.0'
+uv tool install 'jarl-linter==0.7.1'
 uv tool update-shell
 # Open a new terminal after updating PATH.
 command -v jarl
@@ -64,7 +64,7 @@ jarl --version
 jarl check .
 ```
 
-`jarl --version` が `jarl 0.6.0` を返すことを確認する。別の版が出る場合は `command -v jarl` で実行ファイルを特定し、PATH の優先順位や既存のインストール（Homebrew と uv の二重導入など）を調整する。エディタも再起動し、その統合ターミナルで同じ版を確認する。`jarl.executableStrategy: environment` は PATH に CLI がないと拡張同梱版へ戻るため、拡張の導入だけでは CI と版が揃わない。Claude Code の編集後 hook も CLI がないと jarl の検査を省略する。
+`jarl --version` が `jarl 0.7.1` を返すことを確認する。別の版が出る場合は `command -v jarl` で実行ファイルを特定し、PATH の優先順位や既存のインストール（Homebrew と uv の二重導入など）を調整する。エディタも再起動し、その統合ターミナルで同じ版を確認する。`jarl.executableStrategy: environment` は PATH に CLI がないと拡張同梱版へ戻るため、拡張の導入だけでは CI と版が揃わない。Claude Code の編集後 hook も CLI がないと jarl の検査を省略する。
 
 版を更新するときは、次の順で進める。
 
@@ -105,7 +105,7 @@ quarto render paper/
 
 | ワークフロー | 起動 | 内容 |
 |---|---|---|
-| [R-check](.github/workflows/R-check.yaml) | push / pull request | `lint` job: jarl 0.6.0（`setup-jarl`、R 不要）で `jarl check` / `check` job: `targets::tar_validate()` と `tests/testthat.R` |
+| [R-check](.github/workflows/R-check.yaml) | push / pull request | `lint` job: jarl 0.7.1（`setup-jarl`、R 不要）で `jarl check` / `check` job: `targets::tar_validate()` と `tests/testthat.R` |
 | [renv-update](.github/workflows/renv-update.yaml) | 日次起動（リポジトリ名のハッシュで割り当てた週 1 回の曜日にのみ実行）・`workflow_dispatch` | `renv::update()` の結果を `automation/renv-update` ブランチの PR で提案する |
 
 ### 初回に必要なリポジトリ設定

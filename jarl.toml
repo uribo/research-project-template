@@ -27,3 +27,10 @@ ignore = ["outer_negation"]
 # This skips all missing arguments in these calls, including accidental empty
 # arguments between commas, not just trailing commas. Namespaced calls match too.
 extend-skipped-functions = ["case_when", "tribble"]
+
+[lint.undesirable_operator]
+# `<<-` is the house idiom for handing results out of a closure -- collecting
+# messages in withCallingHandlers(), accumulating rows in a callback -- so only
+# `:::` (reaching into another package's internals) stays banned. `operators`
+# replaces jarl's default list (`->>`, `:::`, `<<-`).
+operators = [":::"]
