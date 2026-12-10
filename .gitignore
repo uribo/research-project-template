@@ -41,6 +41,11 @@ renv/staging/
 # --- targets cache ---
 _targets/
 
+# --- npm packages (e.g. textlint) ---
+# renv::dependencies() also skips paths listed here, but only while the
+# project has no .renvignore. Once one exists, repeat node_modules/ there.
+node_modules/
+
 # --- Quarto artefacts (regenerate from .qmd) ---
 /README.html
 /README_files/
