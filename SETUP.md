@@ -84,7 +84,8 @@ rg --hidden '\{\{[A-Z_]+\}\}' --glob '!SETUP.md' --glob '!.git' . || echo "no pl
 
 - `README.md`: 冒頭のコメントアウトされた静的バッジ雛形（助成・期間・Obsidian）から必要なものを有効化し、残りは削除する。Obsidian バッジは著者マシン固有の vault を指すため、共同研究者と共有するリポジトリでは有効化しない
 - `AGENTS.md`: データソース表・コミット scope 表を記入。冒頭の注記 2 行（「テンプレート利用者へ」「テンプレート保守者へ」）と、「エージェント固有の規約 > Codex」にある `Template maintainers only` の注記を削除。不要なら Appendix（Author-local workflow）も削除
-- `CLAUDE.md`: 1 行目の `@AGENTS.md` は残す。Skills の一覧をプロジェクトで使うものに差し替える
+- `CLAUDE.md`: 1 行目の `@AGENTS.md` は残す。Skills の一覧をプロジェクトで使うものに差し替える。作者の環境では skill の実体は conf-macos にあり、`deploy/manifest.tsv` にこのプロジェクトの行（`verify` など）を足して `deploy/deploy.sh --apply` で配備する
+- `AGENTS.md`「検証手順」: `verify` skill が最初に読む。プロジェクト固有のコマンドと注意を記入
 - `TODO.md`: Go/No-go ゲートの `Threshold` ほか固定欄、Phase 表を記入
 
 ## 4. renv の初期化
