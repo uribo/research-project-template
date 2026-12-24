@@ -45,7 +45,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "FILE=$(jq -r '.tool_input.file_path // .tool_response.filePath'); if echo \"$FILE\" | grep -iqE '\\.(r|rmd|qmd)$'; then command -v air >/dev/null 2>&1 && air format \"$FILE\" 2>&1; command -v jarl >/dev/null 2>&1 && NO_COLOR=1 jarl check \"$FILE\" 2>&1; fi; exit 0",
+            "command": "FILE=$(jq -r '.tool_input.file_path // .tool_response.filePath'); printf '%s' \"$FILE\" | grep -iqE '\\.(r|rmd|qmd)$' || exit 0; OUT=''; if command -v air >/dev/null 2>&1; then O=$(air format \"$FILE\" 2>&1) || OUT=$(printf '%s\\n%s' \"$OUT\" \"$O\"); fi; if command -v jarl >/dev/null 2>&1; then O=$(NO_COLOR=1 jarl check \"$FILE\" 2>&1) || OUT=$(printf '%s\\n%s' \"$OUT\" \"$O\"); fi; [ -z \"$OUT\" ] || printf '%s' \"$OUT\" | head -c 4000 | jq -Rs '{hookSpecificOutput: {hookEventName: \"PostToolUse\", additionalContext: (\"air / jarl reported problems in the edited file:\\n\" + .)}}'; exit 0",
             "timeout": 30,
             "statusMessage": "Running air format and jarl check..."
           }
@@ -56,21 +56,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "FILE=$(jq -r '.tool_input.file_path // .tool_response.filePath'); case \"$FILE\" in *AGENTS.md) ;; *) exit 0 ;; esac; [ -f tools/check-instructions-size.sh ] || exit 0; sh tools/check-instructions-size.sh >&2; exit 0",
+            "command": "FILE=$(jq -r '.tool_input.file_path // .tool_response.filePath'); case \"$FILE\" in *AGENTS.md) ;; *) exit 0 ;; esac; [ -f tools/check-instructions-size.sh ] || exit 0; OUT=$(sh tools/check-instructions-size.sh 2>&1); [ -z \"$OUT\" ] || printf '%s' \"$OUT\" | jq -Rs '{hookSpecificOutput: {hookEventName: \"PostToolUse\", additionalContext: (\"AGENTS.md size check:\\n\" + .)}}'; exit 0",
             "timeout": 15,
             "statusMessage": "Checking AGENTS.md size against Codex limit..."
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "command -v Rscript >/dev/null 2>&1 && Rscript -e 'if (file.exists(\"renv/activate.R\") && requireNamespace(\"renv\", quietly = TRUE)) { status <- renv::status(); if (!isTRUE(status$synchronized)) message(\"renv drift detected: run renv::status() for details\") }' 2>&1 || true",
-            "timeout": 30,
-            "statusMessage": "Checking renv status..."
           }
         ]
       }

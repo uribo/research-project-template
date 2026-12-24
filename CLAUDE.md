@@ -25,8 +25,9 @@ R コード記述・レビュー時、原稿作成時、文献検索時などに
 Claude Code 経由の操作にだけ効く層。ターミナルからの操作には `.githooks/pre-commit` が対応する二層構成になっている。
 
 - **PreToolUse（Bash）**: `renv.lock` を含むコミットでパッケージ差分を示して承認を求める / `AGENTS.md` が Codex の 32 KiB 上限を超えていないか検査する
-- **PostToolUse（Edit・Write）**: `.R` / `.qmd` を `air format` で整形
-- **Stop**: `renv::status()` の drift を報告
+- **PostToolUse（Edit・Write）**: `.R` / `.Rmd` / `.qmd` を `air format` で整形して `jarl check` をかけ、失敗したときだけ指摘を Claude に返す / `AGENTS.md` のサイズが上限に近いか超えたときに Claude へ知らせる
+
+PostToolUse と Stop では、終了コード 0 の hook が普通の文字列で出した内容は Claude に届かない。知らせるときは JSON の `hookSpecificOutput.additionalContext` で返す。`renv::status()` を Stop で毎回調べる hook は置かない（出力が届いておらず、ほぼ毎回「ずれあり」になるため 2026-12-24 に外した）。ずれは `/verify` の手順 1 で調べる。
 
 ### `.claude/rules/`
 
