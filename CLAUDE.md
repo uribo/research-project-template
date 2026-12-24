@@ -13,6 +13,7 @@ R コード記述・レビュー時、原稿作成時、文献検索時などに
 - `/sciwrite`: 英語原稿・Abstract・rebuttal の作成・レビュー
 - `/openalex`: DOI・著者・キーワードから書誌情報を取得
 - `/commit-msg`: Conventional Commits 形式のコミットメッセージ起案
+- `/verify`: コードを変えたコミットの前の確認。`/verify full` は数値を固める前。固有の手順は AGENTS.md「検証手順」
 
 ### サブエージェント
 
